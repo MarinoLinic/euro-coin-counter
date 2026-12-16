@@ -8,6 +8,8 @@ const {
   calculateDenomination,
   calculateTotals,
   formatEuro,
+  formatDecimal,
+  formatCoinCount,
 } = require('../calculator.js');
 
 function byId(id) {
@@ -146,4 +148,34 @@ test('calculateTotals sums integer cents and statuses across all 8 denominations
   assert.equal(formatEuro(totals.totalCents), '€42.70');
   assert.equal(formatEuro(0), '€0.00');
   assert.equal(formatEuro(123456), '€1,234.56');
+});
+
+test('Croatian locale formatting and coin count pluralization handle edge cases', () => {
+  const norm = (s) => s.replace(/\u00a0/g, ' ');
+  assert.equal(norm(formatEuro(6690, 'hr')), '66,90 €');
+  assert.equal(norm(formatEuro(123456, 'hr')), '1.234,56 €');
+  assert.equal(norm(formatEuro(0, 'hr')), '0,00 €');
+
+  assert.equal(formatDecimal(7.8, 2, 'hr'), '7,80');
+  assert.equal(formatDecimal(7.8, 2, 'en'), '7.80');
+
+  assert.equal(formatCoinCount(0, 'hr'), '0 kovanica');
+  assert.equal(formatCoinCount(1, 'hr'), '1 kovanica');
+  assert.equal(formatCoinCount(2, 'hr'), '2 kovanice');
+  assert.equal(formatCoinCount(3, 'hr'), '3 kovanice');
+  assert.equal(formatCoinCount(4, 'hr'), '4 kovanice');
+  assert.equal(formatCoinCount(5, 'hr'), '5 kovanica');
+  assert.equal(formatCoinCount(11, 'hr'), '11 kovanica');
+  assert.equal(formatCoinCount(12, 'hr'), '12 kovanica');
+  assert.equal(formatCoinCount(13, 'hr'), '13 kovanica');
+  assert.equal(formatCoinCount(14, 'hr'), '14 kovanica');
+  assert.equal(formatCoinCount(21, 'hr'), '21 kovanica');
+  assert.equal(formatCoinCount(22, 'hr'), '22 kovanice');
+  assert.equal(formatCoinCount(24, 'hr'), '24 kovanice');
+  assert.equal(formatCoinCount(25, 'hr'), '25 kovanica');
+  assert.equal(formatCoinCount(112, 'hr'), '112 kovanica');
+  assert.equal(formatCoinCount(113, 'hr'), '113 kovanica');
+  assert.equal(formatCoinCount(122, 'hr'), '122 kovanice');
+  assert.equal(formatCoinCount(1, 'en'), '1 coin');
+  assert.equal(formatCoinCount(2, 'en'), '2 coins');
 });

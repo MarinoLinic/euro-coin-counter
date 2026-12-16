@@ -90,12 +90,20 @@
   const HALF_COIN_HIGH = 0.65;
   const EPS = 1e-9;
 
-  const euroFormatter = new Intl.NumberFormat('en-IE', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const euroFormatters = {
+    en: new Intl.NumberFormat('en-IE', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+    hr: new Intl.NumberFormat('hr-HR', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+  };
 
   /**
    * Parses a user-entered weight string in grams, supporting both dot and comma decimals.
@@ -230,12 +238,44 @@
   }
 
   /**
-   * Formats an integer cent amount as Euro currency.
+   * Formats an integer cent amount as Euro currency in the requested language.
    * @param {number} cents
+   * @param {'en' | 'hr'} [lang='en']
    */
-  function formatEuro(cents) {
+  function formatEuro(cents, lang = 'en') {
     const safeCents = Number.isFinite(cents) ? cents : 0;
-    return euroFormatter.format(safeCents === 0 ? 0 : safeCents / 100);
+    const formatter = euroFormatters[lang] || euroFormatters.en;
+    return formatter.format(safeCents === 0 ? 0 : safeCents / 100);
+  }
+
+  /**
+   * Formats a numeric value with fixed decimal places and locale decimal mark.
+   * @param {number} value
+   * @param {number} digits
+   * @param {'en' | 'hr'} [lang='en']
+   */
+  function formatDecimal(value, digits, lang = 'en') {
+    const fixed = Number(value).toFixed(digits);
+    return lang === 'hr' ? fixed.replace('.', ',') : fixed;
+  }
+
+  /**
+   * Formats a coin count with correct English or Croatian pluralization.
+   * @param {number} count
+   * @param {'en' | 'hr'} [lang='en']
+   */
+  function formatCoinCount(count, lang = 'en') {
+    if (lang === 'hr') {
+      const abs = Math.abs(count);
+      const mod100 = abs % 100;
+      const mod10 = abs % 10;
+      const word =
+        mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+          ? 'kovanice'
+          : 'kovanica';
+      return `${count} ${word}`;
+    }
+    return `${count} ${count === 1 ? 'coin' : 'coins'}`;
   }
 
   return {
@@ -244,5 +284,7 @@
     calculateDenomination,
     calculateTotals,
     formatEuro,
+    formatDecimal,
+    formatCoinCount,
   };
 }));

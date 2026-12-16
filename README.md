@@ -10,10 +10,11 @@ Live app: https://marinolinic.github.io/euro-coin-counter/
 
 ## How it works
 
-- **Optional cup tare:** Leave `Cup tare` at `0` if you already tared the empty cup on your scale, or enter the empty cup's weight once to subtract it from every denomination row. Keep or clear the tare value on reset using `Keep on reset`.
+- **Language switcher:** Opens in Croatian by default (`HR / EN` toggle in the header, or `?lang=en` in the URL) without clearing entered weights when switching languages.
+- **Optional cup tare:** Leave `Tara čaše` / `Cup tare` at `0` if you already tared the empty cup on your scale, or enter the empty cup's weight once to subtract it from every denomination row. Keep or clear the tare value on reset using `Zadrži pri brisanju` / `Keep on reset`.
 - **Decimal input:** Accepts both `.` and `,` as decimal separators (such as `39.2` or `39,2`) and supports `Enter` / arrow navigation between fields.
-- **Half-coin check (`Check cup`):** Computes `unroundedCount = netWeight / coinWeight`. When the fractional part is between `0.35` and `0.65` (inclusive), or when a positive net weight rounds to `0` coins, the row highlights amber with **Check cup** so you can spot a stray coin from another denomination or a tare mistake.
-- **No stored data:** Everything runs locally in browser memory with no cookies or local storage. Refreshing the page starts a blank count.
+- **Half-coin check (`Provjeri čašu` / `Check cup`):** Computes `unroundedCount = netWeight / coinWeight`. When the fractional part is between `0.35` and `0.65` (inclusive), or when a positive net weight rounds to `0` coins, the row highlights amber so you can spot a stray coin from another denomination or a tare mistake.
+- **No stored data:** Everything runs locally in browser memory with no cookies or local storage. Refreshing the page starts a blank count in Croatian.
 
 ## Official Euro coin weights
 

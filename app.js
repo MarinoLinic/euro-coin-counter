@@ -8,20 +8,134 @@
 
   const DENOMS = Calc.DENOMINATIONS;
 
-  const tareInput = document.getElementById('cup-tare');
-  const tareField = document.querySelector('[data-field="tare"]');
-  const clearTareBtn = document.getElementById('clear-tare-btn');
-  const keepTareCheckbox = document.getElementById('keep-tare');
-  const tareErrorEl = document.getElementById('tare-error');
+  const TRANSLATIONS = {
+    hr: {
+      pageTitle: 'Brojač euro kovanica',
+      metaDescription: 'Brojite euro kovanice iz blagajne vaganjem u gramima uz odbitak tare čaše i provjeru grešaka.',
+      brandTitle: 'Brojač euro kovanica',
+      totalLabel: 'Ukupno',
+      resetBtn: 'Novo brojanje',
+      langSwitchAria: 'Odabir jezika',
+      tareSectionAria: 'Tara čaše',
+      tareLabel: 'Tara čaše',
+      tareHint: 'Težina prazne čaše u gramima. Ostavite 0 ako je vaga tarirana.',
+      tarePlaceholder: '0,00',
+      clearTareAria: 'Obriši taru čaše',
+      keepTare: 'Zadrži pri brisanju',
+      tareError: 'Unesite ispravnu nenegativnu težinu u gramima.',
+      ledgerAria: 'Apoeni euro kovanica',
+      colCoin: 'Kovanica',
+      colWeight: 'Izmjereno (g)',
+      colNet: 'Neto (g)',
+      colCoins: 'Kovanice',
+      colSubtotal: 'Iznos',
+      colStatus: 'Provjera',
+      weightPlaceholder: '0,0',
+      weightAria: (label) => `${label} izmjerena težina u gramima`,
+      clearWeightAria: (label) => `Obriši težinu za ${label}`,
+      mobileNet: (netStr) => `(neto ${netStr})`,
+      statusOk: 'U redu',
+      statusCheckCup: 'Provjeri čašu',
+      statusBelowTare: '≤ tara',
+      statusInvalid: 'Neispravno',
+      warningJump: (count) => `${count} Provjeri čašu`,
+      footerNote: 'Službene mase prema Uredbi Vijeća (EU) br. 729/2014. Sve se računa lokalno u pregledniku; osvježavanje briše unose.',
+      footerSource: 'Izvorni kod na GitHubu',
+      denoms: {
+        '1c': '1 cent',
+        '2c': '2 centa',
+        '5c': '5 centi',
+        '10c': '10 centi',
+        '20c': '20 centi',
+        '50c': '50 centi',
+        '1e': '1 euro',
+        '2e': '2 eura',
+      },
+    },
+    en: {
+      pageTitle: 'Euro Coin Counter',
+      metaDescription: 'Count Euro register coins by weight in grams with cup tare subtraction and stray-coin checks.',
+      brandTitle: 'Euro Coin Counter',
+      totalLabel: 'Total',
+      resetBtn: 'New count',
+      langSwitchAria: 'Language selection',
+      tareSectionAria: 'Cup tare weight',
+      tareLabel: 'Cup tare',
+      tareHint: 'Empty cup weight in grams. Leave at 0 if tared on your scale.',
+      tarePlaceholder: '0.00',
+      clearTareAria: 'Clear cup tare',
+      keepTare: 'Keep on reset',
+      tareError: 'Enter a valid non-negative weight in grams.',
+      ledgerAria: 'Euro coin denominations',
+      colCoin: 'Coin',
+      colWeight: 'Measured (g)',
+      colNet: 'Net (g)',
+      colCoins: 'Coins',
+      colSubtotal: 'Subtotal',
+      colStatus: 'Check',
+      weightPlaceholder: '0.0',
+      weightAria: (label) => `${label} measured weight in grams`,
+      clearWeightAria: (label) => `Clear ${label} weight`,
+      mobileNet: (netStr) => `(net ${netStr})`,
+      statusOk: 'OK',
+      statusCheckCup: 'Check cup',
+      statusBelowTare: '≤ tare',
+      statusInvalid: 'Invalid',
+      warningJump: (count) => `${count} Check cup`,
+      footerNote: 'Official weights per Council Regulation (EU) No 729/2014. Runs locally in your browser; refreshing clears all inputs.',
+      footerSource: 'Source on GitHub',
+      denoms: {
+        '1c': '1 cent',
+        '2c': '2 cents',
+        '5c': '5 cents',
+        '10c': '10 cents',
+        '20c': '20 cents',
+        '50c': '50 cents',
+        '1e': '€1',
+        '2e': '€2',
+      },
+    },
+  };
+
+  let currentLang = 'hr';
+
+  const metaDescriptionEl = document.querySelector('meta[name="description"]');
+  const brandTitleEl = document.getElementById('brand-title');
+  const grandTotalLabelEl = document.getElementById('grand-total-label');
   const grandTotalEl = document.getElementById('grand-total');
   const totalCoinsEl = document.getElementById('total-coins');
   const warningJumpBtn = document.getElementById('warning-jump-btn');
   const warningJumpTextEl = document.getElementById('warning-jump-text');
+  const langSwitchEl = document.getElementById('lang-switch');
+  const langButtons = Array.from(document.querySelectorAll('.lang-switch__btn'));
   const resetBtn = document.getElementById('reset-btn');
+  const tareSectionEl = document.getElementById('tare-section');
+  const tareLabelEl = document.getElementById('tare-label');
+  const tareHintEl = document.getElementById('tare-hint');
+  const tareInput = document.getElementById('cup-tare');
+  const tareField = document.querySelector('[data-field="tare"]');
+  const clearTareBtn = document.getElementById('clear-tare-btn');
+  const keepTareCheckbox = document.getElementById('keep-tare');
+  const keepTareLabelEl = document.getElementById('keep-tare-label');
+  const tareErrorEl = document.getElementById('tare-error');
+  const ledgerSectionEl = document.getElementById('ledger-section');
+  const colCoinEl = document.getElementById('col-coin');
+  const colWeightEl = document.getElementById('col-weight');
+  const colNetEl = document.getElementById('col-net');
+  const colCoinsEl = document.getElementById('col-coins');
+  const colSubtotalEl = document.getElementById('col-subtotal');
+  const colStatusEl = document.getElementById('col-status');
   const coinListEl = document.getElementById('coin-list');
+  const footerNoteEl = document.getElementById('footer-note');
+  const footerSourceLinkEl = document.getElementById('footer-source-link');
 
-  /** @type {Array<{ denom: object, rowEl: HTMLElement, fieldEl: HTMLElement, inputEl: HTMLInputElement, clearBtn: HTMLButtonElement, netEl: HTMLElement, countEl: HTMLElement, subtotalEl: HTMLElement, statusEl: HTMLElement }>} */
+  /** @type {Array<{ denom: object, rowEl: HTMLElement, nameEl: HTMLElement, unitEl: HTMLElement, fieldEl: HTMLElement, inputEl: HTMLInputElement, clearBtn: HTMLButtonElement, netEl: HTMLElement, countEl: HTMLElement, subtotalEl: HTMLElement, statusEl: HTMLElement }>} */
   const rowRefs = [];
+
+  function getInitialLang() {
+    const param = new URLSearchParams(window.location.search).get('lang');
+    return param === 'en' ? 'en' : 'hr';
+  }
 
   /**
    * Builds a proportional inline SVG representing each Euro coin denomination.
@@ -39,7 +153,6 @@
     svg.classList.add('coin-svg');
 
     if (denom.material === 'gold-flower') {
-      // 20-cent Spanish flower shape (7 lobes / 7 notches around radius 18)
       const path = document.createElementNS(ns, 'path');
       const cx = 20;
       const cy = 20;
@@ -163,11 +276,9 @@
 
       const nameEl = document.createElement('span');
       nameEl.className = 'coin-name';
-      nameEl.textContent = denom.label;
 
       const unitEl = document.createElement('span');
       unitEl.className = 'coin-unit-weight';
-      unitEl.textContent = `${denom.weightGrams.toFixed(2)} g`;
 
       labelText.appendChild(nameEl);
       labelText.appendChild(unitEl);
@@ -187,8 +298,6 @@
       inputEl.autocomplete = 'off';
       inputEl.spellcheck = false;
       inputEl.enterKeyHint = index === DENOMS.length - 1 ? 'done' : 'next';
-      inputEl.placeholder = '0.0';
-      inputEl.setAttribute('aria-label', `${denom.label} measured weight in grams`);
 
       const unitSuffix = document.createElement('span');
       unitSuffix.className = 'weight-field__unit';
@@ -198,7 +307,6 @@
       const clearBtn = document.createElement('button');
       clearBtn.type = 'button';
       clearBtn.className = 'field-clear-btn';
-      clearBtn.setAttribute('aria-label', `Clear ${denom.label} weight`);
       clearBtn.hidden = true;
       const clearGlyph = document.createElement('span');
       clearGlyph.setAttribute('aria-hidden', 'true');
@@ -216,11 +324,9 @@
 
       const countEl = document.createElement('div');
       countEl.className = 'coin-row__count';
-      countEl.textContent = '0';
 
       const subtotalEl = document.createElement('div');
       subtotalEl.className = 'coin-row__subtotal';
-      subtotalEl.textContent = '€0.00';
 
       const statusEl = document.createElement('div');
       statusEl.className = 'coin-row__status';
@@ -237,6 +343,8 @@
       const ref = {
         denom,
         rowEl,
+        nameEl,
+        unitEl,
         fieldEl,
         inputEl,
         clearBtn,
@@ -290,10 +398,11 @@
   }
 
   function formatGrams(grams) {
-    return `${grams.toFixed(2)} g`;
+    return `${Calc.formatDecimal(grams, 2, currentLang)} g`;
   }
 
   function renderStatus(statusEl, result) {
+    const t = TRANSLATIONS[currentLang];
     statusEl.replaceChildren();
 
     if (result.status === 'empty') {
@@ -308,7 +417,7 @@
       const badge = document.createElement('span');
       badge.className = 'status-badge status-badge--ok';
       badge.appendChild(createOkIcon());
-      badge.appendChild(document.createTextNode('OK'));
+      badge.appendChild(document.createTextNode(t.statusOk));
       statusEl.appendChild(badge);
       return;
     }
@@ -317,12 +426,12 @@
       const badge = document.createElement('span');
       badge.className = 'status-badge status-badge--warning';
       badge.appendChild(createWarnIcon());
-      badge.appendChild(document.createTextNode('Check cup'));
+      badge.appendChild(document.createTextNode(t.statusCheckCup));
       statusEl.appendChild(badge);
 
       const ratio = document.createElement('span');
       ratio.className = 'status-detail';
-      ratio.textContent = `${result.unroundedCount.toFixed(2)}x`;
+      ratio.textContent = `${Calc.formatDecimal(result.unroundedCount, 2, currentLang)}x`;
       statusEl.appendChild(ratio);
       return;
     }
@@ -330,18 +439,71 @@
     if (result.status === 'below_tare') {
       const badge = document.createElement('span');
       badge.className = 'status-badge status-badge--neutral';
-      badge.textContent = '≤ tare';
+      badge.textContent = t.statusBelowTare;
       statusEl.appendChild(badge);
       return;
     }
 
     const badge = document.createElement('span');
     badge.className = 'status-badge status-badge--invalid';
-    badge.textContent = 'Invalid';
+    badge.textContent = t.statusInvalid;
     statusEl.appendChild(badge);
   }
 
+  function applyLanguage(lang) {
+    currentLang = lang === 'en' ? 'en' : 'hr';
+    const t = TRANSLATIONS[currentLang];
+
+    document.documentElement.lang = currentLang;
+    document.title = t.pageTitle;
+    if (metaDescriptionEl) {
+      metaDescriptionEl.setAttribute('content', t.metaDescription);
+    }
+
+    brandTitleEl.textContent = t.brandTitle;
+    grandTotalLabelEl.textContent = t.totalLabel;
+    resetBtn.textContent = t.resetBtn;
+    langSwitchEl.setAttribute('aria-label', t.langSwitchAria);
+
+    for (let i = 0; i < langButtons.length; i += 1) {
+      const btn = langButtons[i];
+      btn.setAttribute('aria-pressed', btn.dataset.lang === currentLang ? 'true' : 'false');
+    }
+
+    tareSectionEl.setAttribute('aria-label', t.tareSectionAria);
+    tareLabelEl.textContent = t.tareLabel;
+    tareHintEl.textContent = t.tareHint;
+    tareInput.placeholder = t.tarePlaceholder;
+    clearTareBtn.setAttribute('aria-label', t.clearTareAria);
+    keepTareLabelEl.textContent = t.keepTare;
+    tareErrorEl.textContent = t.tareError;
+
+    ledgerSectionEl.setAttribute('aria-label', t.ledgerAria);
+    colCoinEl.textContent = t.colCoin;
+    colWeightEl.textContent = t.colWeight;
+    colNetEl.textContent = t.colNet;
+    colCoinsEl.textContent = t.colCoins;
+    colSubtotalEl.textContent = t.colSubtotal;
+    colStatusEl.textContent = t.colStatus;
+
+    footerNoteEl.textContent = t.footerNote;
+    footerSourceLinkEl.textContent = t.footerSource;
+
+    for (let i = 0; i < rowRefs.length; i += 1) {
+      const ref = rowRefs[i];
+      const denomLabel = t.denoms[ref.denom.id] || ref.denom.label;
+      ref.nameEl.textContent = denomLabel;
+      ref.unitEl.textContent = formatGrams(ref.denom.weightGrams);
+      ref.inputEl.placeholder = t.weightPlaceholder;
+      ref.inputEl.setAttribute('aria-label', t.weightAria(denomLabel));
+      ref.clearBtn.setAttribute('aria-label', t.clearWeightAria(denomLabel));
+    }
+
+    updateAll();
+  }
+
   function updateAll() {
+    const t = TRANSLATIONS[currentLang];
     const rawTare = tareInput.value;
     const tareHasText = rawTare !== '';
     tareField.classList.toggle('has-value', tareHasText);
@@ -391,33 +553,34 @@
       if (result.status === 'ok' || result.status === 'check_cup') {
         ref.netEl.textContent = formatGrams(result.netGrams);
       } else if (result.status === 'below_tare') {
-        ref.netEl.textContent = '0.0 g';
+        ref.netEl.textContent = formatGrams(0);
       } else {
         ref.netEl.textContent = '-';
       }
 
       ref.countEl.replaceChildren();
-      const coinWord = result.coinCount === 1 ? 'coin' : 'coins';
-      ref.countEl.appendChild(document.createTextNode(`${result.coinCount} ${coinWord}`));
+      ref.countEl.appendChild(
+        document.createTextNode(Calc.formatCoinCount(result.coinCount, currentLang)),
+      );
 
       if (tareGrams > 0 && (result.status === 'ok' || result.status === 'check_cup')) {
         const netHint = document.createElement('span');
         netHint.className = 'mobile-net-hint';
-        netHint.textContent = `(net ${formatGrams(result.netGrams)})`;
+        netHint.textContent = t.mobileNet(formatGrams(result.netGrams));
         ref.countEl.appendChild(netHint);
       }
 
-      ref.subtotalEl.textContent = Calc.formatEuro(result.valueCents);
+      ref.subtotalEl.textContent = Calc.formatEuro(result.valueCents, currentLang);
       renderStatus(ref.statusEl, result);
     }
 
     const totals = Calc.calculateTotals(results);
-    grandTotalEl.textContent = Calc.formatEuro(totals.totalCents);
-    totalCoinsEl.textContent = `${totals.totalCoins} ${totals.totalCoins === 1 ? 'coin' : 'coins'}`;
+    grandTotalEl.textContent = Calc.formatEuro(totals.totalCents, currentLang);
+    totalCoinsEl.textContent = Calc.formatCoinCount(totals.totalCoins, currentLang);
 
     if (totals.warningCount > 0) {
       warningJumpBtn.hidden = false;
-      warningJumpTextEl.textContent = `${totals.warningCount} Check cup`;
+      warningJumpTextEl.textContent = t.warningJump(totals.warningCount);
       warningJumpBtn.dataset.targetId = firstWarningInput ? firstWarningInput.id : '';
     } else {
       warningJumpBtn.hidden = true;
@@ -439,6 +602,13 @@
       keepTareCheckbox.checked = true;
     }
     updateAll();
+  }
+
+  for (let i = 0; i < langButtons.length; i += 1) {
+    const btn = langButtons[i];
+    btn.addEventListener('click', () => {
+      applyLanguage(btn.dataset.lang);
+    });
   }
 
   tareInput.addEventListener('input', updateAll);
@@ -481,8 +651,10 @@
   // Always start completely blank on load or browser back/forward cache restore.
   window.addEventListener('pageshow', () => {
     resetShift(true);
+    applyLanguage(getInitialLang());
   });
 
   buildRows();
   resetShift(true);
+  applyLanguage(getInitialLang());
 }());

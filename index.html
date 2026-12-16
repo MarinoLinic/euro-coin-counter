@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="hr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Euro Coin Counter</title>
-  <meta name="description" content="Count Euro register coins by weight in grams with cup tare subtraction and stray-coin checks.">
+  <title>Brojač euro kovanica</title>
+  <meta name="description" content="Brojite euro kovanice iz blagajne vaganjem u gramima uz odbitak tare čaše i provjeru grešaka.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,36 +13,43 @@
     <div class="container summary-bar__inner">
       <div class="summary-bar__brand">
         <img src="favicon.svg" alt="" class="brand-mark" width="28" height="28">
-        <h1 class="brand-title">Euro Coin Counter</h1>
+        <h1 id="brand-title" class="brand-title">Brojač euro kovanica</h1>
       </div>
 
       <div class="summary-bar__metrics" aria-live="polite">
         <div class="grand-total-group">
-          <span class="grand-total-label">Total</span>
-          <output id="grand-total" class="grand-total-value" for="cup-tare weight-1c weight-2c weight-5c weight-10c weight-20c weight-50c weight-1e weight-2e">€0.00</output>
+          <span id="grand-total-label" class="grand-total-label">Ukupno</span>
+          <output id="grand-total" class="grand-total-value" for="cup-tare weight-1c weight-2c weight-5c weight-10c weight-20c weight-50c weight-1e weight-2e">0,00 €</output>
         </div>
         <div class="total-coins-group">
-          <span id="total-coins" class="total-coins-value">0 coins</span>
+          <span id="total-coins" class="total-coins-value">0 kovanica</span>
           <button type="button" id="warning-jump-btn" class="warning-jump-btn" hidden>
             <svg class="icon-triangle" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
               <path fill="currentColor" d="M8 1.5L15 14H1L8 1.5zm0 4.2a.8.8 0 0 0-.8.8v3.1a.8.8 0 0 0 1.6 0V6.5A.8.8 0 0 0 8 5.7zm0 6.8a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8z"/>
             </svg>
-            <span id="warning-jump-text">1 Check cup</span>
+            <span id="warning-jump-text">1 Provjeri čašu</span>
           </button>
         </div>
       </div>
 
+      <div class="summary-bar__lang">
+        <div id="lang-switch" class="lang-switch" role="group" aria-label="Odabir jezika">
+          <button type="button" class="lang-switch__btn" data-lang="hr" aria-pressed="true">HR</button>
+          <button type="button" class="lang-switch__btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
       <div class="summary-bar__actions">
-        <button type="button" id="reset-btn" class="btn-reset" disabled>New count</button>
+        <button type="button" id="reset-btn" class="btn-reset" disabled>Novo brojanje</button>
       </div>
     </div>
   </header>
 
   <main class="container page-main">
-    <section class="tare-strip" aria-label="Cup tare weight">
+    <section id="tare-section" class="tare-strip" aria-label="Tara čaše">
       <div class="tare-strip__info">
-        <label for="cup-tare" class="tare-strip__label">Cup tare</label>
-        <p class="tare-strip__hint">Empty cup weight in grams. Leave at 0 if tared on your scale.</p>
+        <label id="tare-label" for="cup-tare" class="tare-strip__label">Tara čaše</label>
+        <p id="tare-hint" class="tare-strip__hint">Težina prazne čaše u gramima. Ostavite 0 ako je vaga tarirana.</p>
       </div>
 
       <div class="tare-strip__controls">
@@ -54,32 +61,32 @@
             autocomplete="off"
             spellcheck="false"
             enterkeyhint="next"
-            placeholder="0.00"
+            placeholder="0,00"
             aria-describedby="tare-error"
           >
           <span class="weight-field__unit" aria-hidden="true">g</span>
-          <button type="button" id="clear-tare-btn" class="field-clear-btn" aria-label="Clear cup tare" hidden>
+          <button type="button" id="clear-tare-btn" class="field-clear-btn" aria-label="Obriši taru čaše" hidden>
             <span aria-hidden="true">×</span>
           </button>
         </div>
 
         <label class="keep-tare-toggle">
           <input type="checkbox" id="keep-tare" checked>
-          <span>Keep on reset</span>
+          <span id="keep-tare-label">Zadrži pri brisanju</span>
         </label>
       </div>
 
-      <p id="tare-error" class="tare-error" role="alert" hidden>Enter a valid non-negative weight in grams.</p>
+      <p id="tare-error" class="tare-error" role="alert" hidden>Unesite ispravnu nenegativnu težinu u gramima.</p>
     </section>
 
-    <section class="ledger" aria-label="Euro coin denominations">
+    <section id="ledger-section" class="ledger" aria-label="Apoeni euro kovanica">
       <div class="ledger-head" aria-hidden="true">
-        <div>Coin</div>
-        <div class="col-weight">Measured (g)</div>
-        <div class="col-net">Net (g)</div>
-        <div class="col-coins">Coins</div>
-        <div class="col-subtotal">Subtotal</div>
-        <div class="col-status">Check</div>
+        <div id="col-coin">Kovanica</div>
+        <div id="col-weight" class="col-weight">Izmjereno (g)</div>
+        <div id="col-net" class="col-net">Neto (g)</div>
+        <div id="col-coins" class="col-coins">Kovanice</div>
+        <div id="col-subtotal" class="col-subtotal">Iznos</div>
+        <div id="col-status" class="col-status">Provjera</div>
       </div>
       <div id="coin-list" class="ledger-body"></div>
     </section>
@@ -87,8 +94,8 @@
 
   <footer class="container page-footer">
     <p>
-      Official weights per Council Regulation (EU) No 729/2014. Runs locally in your browser; refreshing clears all inputs.
-      <a href="https://github.com/MarinoLinic/euro-coin-counter" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      <span id="footer-note">Službene mase prema Uredbi Vijeća (EU) br. 729/2014. Sve se računa lokalno u pregledniku; osvježavanje briše unose.</span>
+      <a id="footer-source-link" href="https://github.com/MarinoLinic/euro-coin-counter" target="_blank" rel="noopener noreferrer">Izvorni kod na GitHubu</a>
     </p>
   </footer>
 
