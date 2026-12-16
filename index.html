@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euro Coin Counter</title>
+  <meta name="description" content="Count Euro register coins by weight in grams with cup tare subtraction and stray-coin checks.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="summary-bar" role="banner">
+    <div class="container summary-bar__inner">
+      <div class="summary-bar__brand">
+        <img src="favicon.svg" alt="" class="brand-mark" width="28" height="28">
+        <h1 class="brand-title">Euro Coin Counter</h1>
+      </div>
+
+      <div class="summary-bar__metrics" aria-live="polite">
+        <div class="grand-total-group">
+          <span class="grand-total-label">Total</span>
+          <output id="grand-total" class="grand-total-value" for="cup-tare weight-1c weight-2c weight-5c weight-10c weight-20c weight-50c weight-1e weight-2e">€0.00</output>
+        </div>
+        <div class="total-coins-group">
+          <span id="total-coins" class="total-coins-value">0 coins</span>
+          <button type="button" id="warning-jump-btn" class="warning-jump-btn" hidden>
+            <svg class="icon-triangle" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path fill="currentColor" d="M8 1.5L15 14H1L8 1.5zm0 4.2a.8.8 0 0 0-.8.8v3.1a.8.8 0 0 0 1.6 0V6.5A.8.8 0 0 0 8 5.7zm0 6.8a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8z"/>
+            </svg>
+            <span id="warning-jump-text">1 Check cup</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-bar__actions">
+        <button type="button" id="reset-btn" class="btn-reset" disabled>New count</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="tare-strip" aria-label="Cup tare weight">
+      <div class="tare-strip__info">
+        <label for="cup-tare" class="tare-strip__label">Cup tare</label>
+        <p class="tare-strip__hint">Empty cup weight in grams. Leave at 0 if tared on your scale.</p>
+      </div>
+
+      <div class="tare-strip__controls">
+        <div class="weight-field weight-field--tare" data-field="tare">
+          <input
+            id="cup-tare"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            placeholder="0.00"
+            aria-describedby="tare-error"
+          >
+          <span class="weight-field__unit" aria-hidden="true">g</span>
+          <button type="button" id="clear-tare-btn" class="field-clear-btn" aria-label="Clear cup tare" hidden>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+
+        <label class="keep-tare-toggle">
+          <input type="checkbox" id="keep-tare" checked>
+          <span>Keep on reset</span>
+        </label>
+      </div>
+
+      <p id="tare-error" class="tare-error" role="alert" hidden>Enter a valid non-negative weight in grams.</p>
+    </section>
+
+    <section class="ledger" aria-label="Euro coin denominations">
+      <div class="ledger-head" aria-hidden="true">
+        <div>Coin</div>
+        <div class="col-weight">Measured (g)</div>
+        <div class="col-net">Net (g)</div>
+        <div class="col-coins">Coins</div>
+        <div class="col-subtotal">Subtotal</div>
+        <div class="col-status">Check</div>
+      </div>
+      <div id="coin-list" class="ledger-body"></div>
+    </section>
+  </main>
+
+  <footer class="container page-footer">
+    <p>
+      Official weights per Council Regulation (EU) No 729/2014. Runs locally in your browser; refreshing clears all inputs.
+      <a href="https://github.com/MarinoLinic/euro-coin-counter" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+    </p>
+  </footer>
+
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
